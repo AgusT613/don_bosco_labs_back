@@ -80,18 +80,42 @@ VALUES
 ('Carlos', 'Romero', 'Mitre 789', '29876543', 'extraccionista@donboscolabs.com.ar', 'ext123', 'professional')
 ON CONFLICT (email) DO NOTHING;
 
--- Semilla de Turnos
+-- Semilla de Turnos con subconsulta de ID segura y comprobación de duplicados
 INSERT INTO appointments (patient_id, patient_name, patient_email, patient_phone, patient_dni, date, time, analysis_type, fasting_hours, status, observations)
-VALUES
-(4, 'Matías Duarte', 'paciente@donboscolabs.com.ar', '011-7890-1234', '38123456', CURRENT_DATE + INTERVAL '1 day', '07:30', 'Hemograma Completo y Perfil Lipídico', 12, 'confirmado', 'Ayuno de 12 horas. Traer primera orina de la mañana.'),
-(5, 'Sofía López', 'sofia.lopez@donboscolabs.com.ar', '011-8901-2345', '41567890', CURRENT_DATE + INTERVAL '2 day', '08:15', 'Glucemia en Ayunas y Hemoglobina Glicosilada', 8, 'pendiente', 'Control trimestral de diabetes.'),
-(4, 'Matías Duarte', 'paciente@donboscolabs.com.ar', '011-7890-1234', '38123456', CURRENT_DATE - INTERVAL '3 day', '08:00', 'Hepatograma y Uremia', 8, 'completado', 'Estudio completado con éxito.')
-ON CONFLICT DO NOTHING;
+SELECT u.id, 'Matías Duarte', 'paciente@donboscolabs.com.ar', '011-7890-1234', '38123456', CURRENT_DATE + INTERVAL '1 day', '07:30', 'Hemograma Completo y Perfil Lipídico', 12, 'confirmado', 'Ayuno de 12 horas. Traer primera orina de la mañana.'
+FROM users u WHERE u.email = 'paciente@donboscolabs.com.ar'
+AND NOT EXISTS (
+    SELECT 1 FROM appointments WHERE patient_email = 'paciente@donboscolabs.com.ar' AND analysis_type = 'Hemograma Completo y Perfil Lipídico'
+);
+
+INSERT INTO appointments (patient_id, patient_name, patient_email, patient_phone, patient_dni, date, time, analysis_type, fasting_hours, status, observations)
+SELECT u.id, 'Sofía López', 'sofia.lopez@donboscolabs.com.ar', '011-8901-2345', '41567890', CURRENT_DATE + INTERVAL '2 day', '08:15', 'Glucemia en Ayunas y Hemoglobina Glicosilada', 8, 'pendiente', 'Control trimestral de diabetes.'
+FROM users u WHERE u.email = 'sofia.lopez@donboscolabs.com.ar'
+AND NOT EXISTS (
+    SELECT 1 FROM appointments WHERE patient_email = 'sofia.lopez@donboscolabs.com.ar' AND analysis_type = 'Glucemia en Ayunas y Hemoglobina Glicosilada'
+);
+
+INSERT INTO appointments (patient_id, patient_name, patient_email, patient_phone, patient_dni, date, time, analysis_type, fasting_hours, status, observations)
+SELECT u.id, 'Matías Duarte', 'paciente@donboscolabs.com.ar', '011-7890-1234', '38123456', CURRENT_DATE - INTERVAL '3 day', '08:00', 'Hepatograma y Uremia', 8, 'completado', 'Estudio completado con éxito.'
+FROM users u WHERE u.email = 'paciente@donboscolabs.com.ar'
+AND NOT EXISTS (
+    SELECT 1 FROM appointments WHERE patient_email = 'paciente@donboscolabs.com.ar' AND analysis_type = 'Hepatograma y Uremia'
+);
 
 -- Semilla de Resultados de Análisis
 INSERT INTO lab_results (appointment_id, patient_id, professional_name, study_name, study_date, status, results_data, observations)
-VALUES
-(3, 4, 'Dra. Florencia Gómez (Bioquímica MP 4821)', 'Hepatograma y Uremia', CURRENT_DATE - INTERVAL '2 day', 'validado', 
- '{"Glóbulos Rojos": "4.800.000 /mm3 (Ref: 4.5M - 5.5M)", "Hemoglobina": "14.8 g/dL (Ref: 13.0 - 17.0)", "Hematocrito": "44 % (Ref: 40 - 50)", "Glucemia": "88 mg/dL (Ref: 70 - 110)", "Colesterol Total": "175 mg/dL (Ref: < 200)", "Uremia": "32 mg/dL (Ref: 15 - 45)"}', 
- 'Parámetros analíticos dentro de los rangos de referencia normales. Sin signos de hepatopatía.')
-ON CONFLICT DO NOTHING;
+SELECT 
+    a.id,
+    a.patient_id,
+    'Dra. Florencia Gómez (Bioquímica MP 4821)',
+    'Hepatograma y Uremia',
+    CURRENT_DATE - INTERVAL '2 day',
+    'validado',
+    '{"Glóbulos Rojos": "4.800.000 /mm3 (Ref: 4.5M - 5.5M)", "Hemoglobina": "14.8 g/dL (Ref: 13.0 - 17.0)", "Hematocrito": "44 % (Ref: 40 - 50)", "Glucemia": "88 mg/dL (Ref: 70 - 110)", "Colesterol Total": "175 mg/dL (Ref: < 200)", "Uremia": "32 mg/dL (Ref: 15 - 45)"}',
+    'Parámetros analíticos dentro de los rangos de referencia normales. Sin signos de hepatopatía.'
+FROM appointments a
+WHERE a.patient_email = 'paciente@donboscolabs.com.ar' AND a.analysis_type = 'Hepatograma y Uremia'
+AND NOT EXISTS (
+    SELECT 1 FROM lab_results WHERE study_name = 'Hepatograma y Uremia'
+)
+LIMIT 1;

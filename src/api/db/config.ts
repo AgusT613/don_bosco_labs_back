@@ -1,14 +1,25 @@
 import pkg, { PoolConfig } from "pg"
-import { DATABASE_URL, PG_DATABASE, PG_HOST, PG_PASSWORD, PG_PORT, PG_USER } from "../../dotenv.config.js"
+import { DATABASE_URL, PG_DATABASE, PG_HOST, PG_PASSWORD, PG_PORT, PG_USER, NODE_ENV } from "../../dotenv.config.js"
 
 const { Pool } = pkg
 
-const poolConfig: PoolConfig = DATABASE_URL
+const cleanDatabaseUrl = DATABASE_URL?.trim()
+
+// En Render, Neon u otros proveedores cloud, cualquier conexión externa requiere SSL con rejectUnauthorized: false
+const isProduction = NODE_ENV === "production"
+const isRemoteUrl = Boolean(
+  cleanDatabaseUrl &&
+    !cleanDatabaseUrl.includes("localhost") &&
+    !cleanDatabaseUrl.includes("127.0.0.1")
+)
+
+const poolConfig: PoolConfig = cleanDatabaseUrl
   ? {
-      connectionString: DATABASE_URL,
-      ssl: DATABASE_URL.includes("sslmode=require") || process.env.NODE_ENV === "production"
-        ? { rejectUnauthorized: false }
-        : false
+      connectionString: cleanDatabaseUrl,
+      ssl:
+        isRemoteUrl || isProduction || cleanDatabaseUrl.includes("sslmode=require")
+          ? { rejectUnauthorized: false }
+          : false
     }
   : {
       host: PG_HOST,

@@ -16,7 +16,7 @@ export const authenticateToken = (req: AuthenticatedRequest, res: Response, next
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as AuthTokenPayload
+    const decoded = jwt.verify(token, JWT_SECRET) as unknown as AuthTokenPayload
     req.user = decoded
     next()
   } catch (error) {
