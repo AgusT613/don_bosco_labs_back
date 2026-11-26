@@ -1,5 +1,7 @@
 import { Request, Response, Router } from "express"
+import swaggerUi from "swagger-ui-express"
 import { routes } from "../routes.js"
+import { openApiSpec } from "../docs/openapi.js"
 import { login, getMe } from "./controllers/auth.controller.js"
 import { authenticateToken, requireRole } from "./middlewares/auth.middleware.js"
 import { getUsers, getUserById, createUser, deleteUser } from "./controllers/users.controller.js"
@@ -9,12 +11,21 @@ import { getStaff, postStaff, putStaff, deleteStaff, getStaffById } from "./cont
 
 export const api = Router()
 
+// Documentación interactiva OpenAPI (Swagger UI)
+api.use(routes.api.docs, swaggerUi.serve, swaggerUi.setup(openApiSpec))
+api.get(routes.docsJson, (req: Request, res: Response) => {
+  res.json(openApiSpec)
+})
+
 api.get(routes.api.index, (req: Request, res: Response) => {
   res.json({
     message: "Don Bosco Labs - API REST de Laboratorio Clínico",
     version: "2.0.0",
     status: "online",
+    documentacion_openapi: "/api/docs",
+    especificacion_json: "/api/docs.json",
     endpoints: {
+      documentacion: "/api/docs",
       auth: "/api/auth/login",
       turnos: "/api/appointments",
       estudios: "/api/lab-results",

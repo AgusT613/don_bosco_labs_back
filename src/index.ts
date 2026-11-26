@@ -9,11 +9,10 @@ const app = express()
 
 const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
-    // Permitir solicitudes sin origin (como herramientas de prueba/Postman) o que coincidan
     if (!origin || origin === ALLOWED_ORIGIN || origin.startsWith("http://localhost:")) {
       callback(null, true)
     } else {
-      callback(null, true) // en desarrollo permitimos orígenes locales
+      callback(null, true)
     }
   },
   credentials: true
@@ -29,6 +28,7 @@ app.get(routes.home, (req: Request, res: Response) => {
     name: "Don Bosco Labs API",
     status: "online",
     description: "Servidor de Análisis Clínicos Don Bosco Labs (Buenos Aires, Argentina)",
+    documentacion_openapi: `http://localhost:${EXPRESS_PORT}/api/docs`,
     timestamp: new Date().toISOString()
   })
 })
@@ -46,4 +46,6 @@ pool.query("SELECT NOW()", (err, res) => {
 app.listen(EXPRESS_PORT, () => {
   console.log(`🚀 Servidor Don Bosco Labs escuchando en el puerto ${EXPRESS_PORT}:`)
   console.log(`   http://localhost:${EXPRESS_PORT}`)
+  console.log(`📑 Documentación OpenAPI (Swagger UI):`)
+  console.log(`   http://localhost:${EXPRESS_PORT}/api/docs`)
 })
