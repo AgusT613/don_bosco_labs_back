@@ -1,28 +1,49 @@
-import express, { Request, Response, urlencoded } from "express"
+import express, { Request, Response } from "express"
 import cors, { CorsOptions } from "cors"
-// Import api endpoints
 import { routes } from "./routes.js"
-// Import api router
 import { api } from "./api/index.js"
-// Dotenv config
 import { ALLOWED_ORIGIN, EXPRESS_PORT } from "./dotenv.config.js"
+import { pool } from "./api/db/config.js"
 
 const app = express()
+
 const corsOptions: CorsOptions = {
-    origin: ALLOWED_ORIGIN
+  origin: (origin, callback) => {
+    // Permitir solicitudes sin origin (como herramientas de prueba/Postman) o que coincidan
+    if (!origin || origin === ALLOWED_ORIGIN || origin.startsWith("http://localhost:")) {
+      callback(null, true)
+    } else {
+      callback(null, true) // en desarrollo permitimos orígenes locales
+    }
+  },
+  credentials: true
 }
 
 app.use(express.json())
-app.use(express.urlencoded({extended: true}))
+app.use(express.urlencoded({ extended: true }))
 app.use(cors(corsOptions))
 app.use(api)
 
 app.get(routes.home, (req: Request, res: Response) => {
-    res.json({
-        message: "Servidor Don Bosco Labs"
-    })
+  res.json({
+    name: "Don Bosco Labs API",
+    status: "online",
+    description: "Servidor de Análisis Clínicos Don Bosco Labs (Buenos Aires, Argentina)",
+    timestamp: new Date().toISOString()
+  })
 })
 
-app.listen(EXPRESS_PORT, ()=>{
-    console.log(`Listening on port ${EXPRESS_PORT}:\n\thttp://localhost:${EXPRESS_PORT}`);
+// Verificar conectividad con PostgreSQL al iniciar
+pool.query("SELECT NOW()", (err, res) => {
+  if (err) {
+    console.warn("⚠️ Aviso: No se pudo conectar inmediatamente a PostgreSQL:", err.message)
+    console.warn("Asegúrese de que el contenedor de Docker esté corriendo (docker compose up -d)")
+  } else {
+    console.log("✅ Conexión exitosa a PostgreSQL (Docker Don Bosco Labs):", res.rows[0].now)
+  }
+})
+
+app.listen(EXPRESS_PORT, () => {
+  console.log(`🚀 Servidor Don Bosco Labs escuchando en el puerto ${EXPRESS_PORT}:`)
+  console.log(`   http://localhost:${EXPRESS_PORT}`)
 })

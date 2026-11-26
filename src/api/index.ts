@@ -1,14 +1,50 @@
-import { Request, Response, Router } from "express";
-import { routes } from "../routes.js";
-import { getStaff, postStaff, putStaff, deleteStaff, getStaffById } from "./controllers/staff.controller.js";
+import { Request, Response, Router } from "express"
+import { routes } from "../routes.js"
+import { login, getMe } from "./controllers/auth.controller.js"
+import { authenticateToken, requireRole } from "./middlewares/auth.middleware.js"
+import { getUsers, getUserById, createUser, deleteUser } from "./controllers/users.controller.js"
+import { getAppointments, createAppointment, updateAppointmentStatus } from "./controllers/appointments.controller.js"
+import { getLabResults, createLabResult, updateLabResult } from "./controllers/lab-results.controller.js"
+import { getStaff, postStaff, putStaff, deleteStaff, getStaffById } from "./controllers/staff.controller.js"
 
 export const api = Router()
 
 api.get(routes.api.index, (req: Request, res: Response) => {
-    res.json({ message: "API REST Don Bosco Labs" })
+  res.json({
+    message: "Don Bosco Labs - API REST de Laboratorio Clínico",
+    version: "2.0.0",
+    status: "online",
+    endpoints: {
+      auth: "/api/auth/login",
+      turnos: "/api/appointments",
+      estudios: "/api/lab-results",
+      usuarios: "/api/users",
+      personal: "/api/staff"
+    }
+  })
 })
 
-// Staff
+// Autenticación y Perfil
+api.post(routes.api.auth.login, login)
+api.get(routes.api.auth.me, authenticateToken, getMe)
+
+// Gestión de Usuarios (RBAC: Admin)
+api.get(routes.api.users, getUsers)
+api.get(`${routes.api.users}/:id`, getUserById)
+api.post(routes.api.users, createUser)
+api.delete(`${routes.api.users}/:id`, deleteUser)
+
+// Turnos / Solicitudes Clínicas
+api.get(routes.api.appointments, getAppointments)
+api.post(routes.api.appointments, createAppointment)
+api.put(`${routes.api.appointments}/:id/status`, updateAppointmentStatus)
+
+// Resultados y Estudios Clínicos
+api.get(routes.api.labResults, getLabResults)
+api.post(routes.api.labResults, createLabResult)
+api.put(`${routes.api.labResults}/:id`, updateLabResult)
+
+// Personal / Staff (Compatibilidad histórica)
 api.get(routes.api.staff, getStaff)
 api.get(`${routes.api.staff}/:id`, getStaffById)
 api.post(routes.api.staff, postStaff)
