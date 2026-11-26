@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc -w",
-    "dev": "nodemon dist/index.js -p 8080"
+    "dev": "nodemon dist/index.js -p 8080",
+    "db:seed": "tsc && node dist/api/db/seed.js"
   },
   "keywords": [],
   "author": "",
