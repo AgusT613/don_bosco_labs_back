@@ -6,6 +6,7 @@ dotenv.config({ path: path.resolve(process.cwd(), "../.env") })
 dotenv.config()
 
 export const EXPRESS_PORT = process.env.EXPRESS_PORT ? parseInt(process.env.EXPRESS_PORT, 10) : 8080
+export const DATABASE_URL = process.env.DATABASE_URL
 export const PG_PORT = process.env.PG_PORT ? parseInt(process.env.PG_PORT, 10) : 5432
 export const PG_HOST = process.env.PG_HOST || "localhost"
 export const PG_DATABASE = process.env.PG_DATABASE || "DonBoscoLabs"

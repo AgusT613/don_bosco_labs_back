@@ -2,7 +2,7 @@ import express, { Request, Response } from "express"
 import cors, { CorsOptions } from "cors"
 import { routes } from "./routes.js"
 import { api } from "./api/index.js"
-import { ALLOWED_ORIGIN, EXPRESS_PORT } from "./dotenv.config.js"
+import { ALLOWED_ORIGIN, EXPRESS_PORT, DATABASE_URL, PG_HOST, PG_PORT, PG_DATABASE } from "./dotenv.config.js"
 import { pool } from "./api/db/config.js"
 
 const app = express()
@@ -37,9 +37,12 @@ app.get(routes.home, (req: Request, res: Response) => {
 pool.query("SELECT NOW()", (err, res) => {
   if (err) {
     console.warn("⚠️ Aviso: No se pudo conectar inmediatamente a PostgreSQL:", err.message)
-    console.warn("Asegúrese de que el contenedor de Docker esté corriendo (docker compose up -d)")
+    console.warn("Asegúrese de que el contenedor de Docker o DATABASE_URL esté disponible.")
   } else {
-    console.log("✅ Conexión exitosa a PostgreSQL (Docker Don Bosco Labs):", res.rows[0].now)
+    const connSource = DATABASE_URL
+      ? "DATABASE_URL (Cadena de conexión externa/directa)"
+      : `Host local: ${PG_HOST}:${PG_PORT}/${PG_DATABASE}`
+    console.log(`✅ Conexión exitosa a PostgreSQL (${connSource}):`, res.rows[0].now)
   }
 })
 
