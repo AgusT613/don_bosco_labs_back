@@ -19,14 +19,18 @@ const poolConfig: PoolConfig = cleanDatabaseUrl
       ssl:
         isRemoteUrl || isProduction || cleanDatabaseUrl.includes("sslmode=require")
           ? { rejectUnauthorized: false }
-          : false
+          : false,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000
     }
   : {
       host: PG_HOST,
       port: PG_PORT,
       database: PG_DATABASE,
       user: PG_USER,
-      password: PG_PASSWORD
+      password: PG_PASSWORD,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000
     }
 
 export const pool = new Pool(poolConfig)

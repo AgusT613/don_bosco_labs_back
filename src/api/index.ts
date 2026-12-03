@@ -8,6 +8,7 @@ import { getUsers, getUserById, createUser, deleteUser } from "./controllers/use
 import { getAppointments, createAppointment, updateAppointmentStatus } from "./controllers/appointments.controller.js"
 import { getLabResults, createLabResult, updateLabResult } from "./controllers/lab-results.controller.js"
 import { getStaff, postStaff, putStaff, deleteStaff, getStaffById } from "./controllers/staff.controller.js"
+import { pool } from "./db/config.js"
 
 export const api = Router()
 
@@ -25,6 +26,7 @@ api.get(routes.api.index, (req: Request, res: Response) => {
     documentacion_openapi: "/api/docs",
     especificacion_json: "/api/docs.json",
     endpoints: {
+      health: "/api/health",
       documentacion: "/api/docs",
       auth: "/api/auth/login",
       turnos: "/api/appointments",
@@ -33,6 +35,16 @@ api.get(routes.api.index, (req: Request, res: Response) => {
       personal: "/api/staff"
     }
   })
+})
+
+// Health check para Render + Neon warmup
+api.get(routes.api.health, async (_req: Request, res: Response) => {
+  try {
+    await pool.query("SELECT 1")
+    res.status(200).json({ status: "ok", database: "connected" })
+  } catch {
+    res.status(503).json({ status: "unavailable", database: "disconnected" })
+  }
 })
 
 // Autenticación y Perfil

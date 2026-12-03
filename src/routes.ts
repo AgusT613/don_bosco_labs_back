@@ -4,6 +4,7 @@ export const routes = {
   docsJson: "/api/docs.json",
   api: {
     index: "/api",
+    health: "/api/health",
     docs: "/api/docs",
     auth: {
       login: "/api/auth/login",
